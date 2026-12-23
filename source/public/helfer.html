@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Hana · Helfer-Postfach</title>
+  <link rel="icon" href="icon.svg">
+  <style>
+    :root { --turq:#2AD2C9; --turq-soft:#DDF6F4; --lila:#C69BD3; --lila-deep:#8E5BA3; --lila-mist:#FBF6FD; --stop:#C8102E; --ink:#23202B; --muted:#5E5868; --line:#EADFF0; font-size:18px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--lila-mist); line-height:1.5; }
+    header { background:#fff; padding:14px 20px; display:flex; gap:12px; align-items:center; box-shadow:0 3px 0 var(--line); }
+    header img { width:32px; height:32px; } header h1 { font-size:1.3rem; margin:0; flex:1; }
+    main { max-width:820px; margin:0 auto; padding:20px 16px 40px; display:flex; flex-direction:column; gap:16px; }
+    .box { background:#fff; border-radius:22px; padding:18px 20px; box-shadow:0 3px 0 var(--line); }
+    h2 { margin:0 0 8px; font-size:1.15rem; }
+    button { font:inherit; font-weight:800; border:0; border-radius:999px; padding:12px 22px; min-height:52px; cursor:pointer; background:var(--turq); }
+    button.ghost { background:var(--turq-soft); } button.dark { background:var(--ink); color:#fff; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid var(--lila-deep); outline-offset:2px; }
+    input, textarea { font:inherit; width:100%; border:2px solid var(--line); border-radius:14px; padding:12px 14px; }
+    .pin { max-width:16em; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .item { border-inline-start:8px solid var(--lila); }
+    .item.urgent { border-inline-start-color:var(--stop); }
+    .code { font-size:2rem; font-weight:900; letter-spacing:.04em; }
+    .tag { display:inline-block; border-radius:999px; padding:4px 12px; font-weight:800; font-size:.85rem; background:var(--turq-soft); }
+    .tag.red { background:#FDEDEF; color:var(--stop); }
+    .msg { white-space:pre-wrap; background:var(--lila-mist); border-radius:14px; padding:12px 14px; margin:8px 0; }
+    .muted { color:var(--muted); font-size:.9rem; }
+    .guide li { margin:4px 0; }
+    .err { color:var(--stop); font-weight:800; }
+    .ok { color:#0E7A5F; font-weight:800; }
+    .keypics { font-size:1.8rem; letter-spacing:.15em; margin:4px 0 10px; }
+    .tag.lock { background:#E6F7EE; color:#0E7A5F; }
+  </style>
+</head>
+<body>
+  <header><img src="icon.svg" alt=""><h1>Hana · Helfer-Postfach</h1><button id="logout" class="ghost" hidden>Abmelden</button></header>
+  <main>
+    <section id="login" class="box">
+      <h2>Anmelden</h2>
+      <p class="muted">Nur für die Vertrauenspersonen dieser Schule. Die Nachrichten kommen anonym. Du siehst nur die Nachrichten, die ein Mädchen an dich geschickt hat.</p>
+      <form id="loginForm" class="row">
+        <input id="pin" class="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Deine PIN" aria-label="PIN">
+        <button>Öffnen</button>
+      </form>
+      <p id="loginErr" class="err" hidden></p>
+    </section>
+
+    <section id="inbox" hidden>
+      <div class="box">
+        <h2 id="hello"></h2>
+        <p class="muted" id="keep"></p>
+        <details class="guide">
+          <summary><b>Was tun, wenn ein Mädchen kommt?</b></summary>
+          <ul>
+            <li>Ruhig bleiben, zuhören, glauben. „Gut, dass du gekommen bist. Es ist nicht deine Schuld.“</li>
+            <li>Nicht ausfragen, nichts Suggestives fragen, nicht beschuldigen. Kurz notieren, was sie selbst sagt (mit ihren Worten).</li>
+            <li>Keine Verschwiegenheit versprechen, die du nicht halten kannst. Sag ehrlich, wen du dazuholst – und dass sie mitentscheiden darf.</li>
+            <li>Folge dem Schutzkonzept eurer Schule. In Deutschland: Beratung durch eine insoweit erfahrene Fachkraft (§ 4 KKG, § 8b SGB VIII), bei Gefahr für das Kind das Jugendamt.</li>
+            <li>Akute Gefahr oder Übergriff in den letzten Tagen: sofort handeln, Notruf 110 bzw. medizinische Versorgung.</li>
+            <li>Hilfe für dich: Hilfetelefon Sexueller Missbrauch 0800 22 55 530 (kostenfrei, anonym).</li>
+          </ul>
+        </details>
+      </div>
+      <div id="list" aria-live="polite"></div>
+      <section id="device" class="box"></section>
+    </section>
+  </main>
+  <script type="module" src="helfer.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# CPU works (about 1-4 s per question on a modern server); a GPU is faster.
+# For CPU-only servers install torch from the CPU index first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+transformers>=4.40
+numpy>=1.26

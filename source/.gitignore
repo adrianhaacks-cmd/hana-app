@@ -1,0 +1,8 @@
+node_modules/
+dist/
+app/
+*.zip
+__pycache__/
+helpers.json
+help-store.json
+.env

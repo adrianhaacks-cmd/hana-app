@@ -1,0 +1,81 @@
+/* =====================================================================
+   Skins on top of einfach.css. Every version works the same way (one page,
+   accordions, read aloud, trusted person, hide, delete); only the look differs.
+   <html data-skin="einfach">  round, playful (default of einfach.css)
+   <html data-skin="standard"> calmer, cleaner: the standard Hana / New Roots
+   <html data-skin="slash">    slashsociety brand: paper, ink lines, square
+   ===================================================================== */
+
+/* ---------- standard ---------- */
+[data-skin="standard"] {
+  --r: 18px;
+  --line: #E4DEE9;
+  --ink: #14232B; --muted: #4F5B62;
+  --round: "Inter", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: "Fraunces", Georgia, serif;
+  font-size: 19px;
+}
+[data-skin="standard"] body { background: #F8F7FA; }
+[data-skin="standard"] .brand h1,
+[data-skin="standard"] .hello-main { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }
+[data-skin="standard"] .hello-hero { border-radius: 0 0 28px 28px; }
+[data-skin="standard"] .deco { display: none; }
+[data-skin="standard"] .bubble,
+[data-skin="standard"] .card,
+[data-skin="standard"] .langs button,
+[data-skin="standard"] .top { box-shadow: 0 1px 2px rgba(20,35,43,.08); }
+[data-skin="standard"] .card,
+[data-skin="standard"] .langs button { border-width: 1.5px; }
+[data-skin="standard"] .langs button { border-radius: 14px; font-weight: 600; }
+[data-skin="standard"] .langs button.mine { box-shadow: none; }
+[data-skin="standard"] .card { font-weight: 600; }
+[data-skin="standard"] .card.first { background: var(--lila); box-shadow: none; }
+[data-skin="standard"] .hana-says .bubble,
+[data-skin="standard"] .hear,
+[data-skin="standard"] .top-btn { font-weight: 600; }
+[data-skin="standard"] .howto { font-weight: 600; }
+[data-skin="standard"] .pick { font-weight: 700; }
+
+/* ---------- slashsociety ---------- */
+[data-skin="slash"] {
+  --r: 0px;
+  --paper: #F3F0E7;
+  --ink: #191919; --muted: #4A4A47; --line: #191919;
+  --lila-mist: #F3F0E7;
+  --round: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --hand: "Caveat", "Comic Sans MS", cursive;
+  --mono: "Space Mono", ui-monospace, monospace;
+  --b: 1.5px solid #191919;
+  font-size: 19px;
+}
+/* square boxes, ink lines, no soft shadows */
+[data-skin="slash"] *:not(.face):not(.face *) { border-radius: 0 !important; }
+[data-skin="slash"] .bubble, [data-skin="slash"] .card, [data-skin="slash"] .langs button,
+[data-skin="slash"] .top, [data-skin="slash"] .hear, [data-skin="slash"] .top-btn,
+[data-skin="slash"] .say, [data-skin="slash"] .note, [data-skin="slash"] .card .ico { box-shadow: none !important; }
+[data-skin="slash"] .bubble, [data-skin="slash"] .card, [data-skin="slash"] .langs button,
+[data-skin="slash"] .hear, [data-skin="slash"] .top-btn, [data-skin="slash"] .say, [data-skin="slash"] .note { border: var(--b); }
+[data-skin="slash"] .top, [data-skin="slash"] .brand { background: var(--paper); border-bottom: var(--b); }
+[data-skin="slash"] .hana-says .bubble::before { display: none; }
+[data-skin="slash"] .deco { display: none; }
+[data-skin="slash"] .hello-hero { border-bottom: var(--b); align-items: flex-start; }
+[data-skin="slash"] .girls { align-self: center; }
+/* lower-case wordmark with the long stroke */
+[data-skin="slash"] .brand { justify-content: flex-start; }
+[data-skin="slash"] .brand h1 { font-weight: 800; letter-spacing: -.05em; text-transform: lowercase; }
+[data-skin="slash"] .byline { font: 400 1.05rem/1.2 var(--serif); color: var(--ink); }
+[data-skin="slash"] .wm { font: 800 1em var(--round); letter-spacing: -.04em; }
+[data-skin="slash"] .wm::after { content: ""; display: inline-block; width: 4.4em; height: .1em; margin-left: .05em; background: var(--ink); vertical-align: baseline; }
+[data-skin="slash"] .hello-main { font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
+[data-skin="slash"] .pick { font: 500 1.6rem/1 var(--hand); transform: rotate(-1.5deg); }
+[data-skin="slash"] .langs button { font-weight: 600; }
+[data-skin="slash"] .langs button.mine { background: var(--turq); border-color: var(--ink); }
+[data-skin="slash"] .card { font-weight: 700; letter-spacing: -.01em; }
+[data-skin="slash"] .card.first { background: var(--lila); border: 2px solid var(--ink); }
+[data-skin="slash"] .card .ico { background: transparent; border: 1.2px solid var(--ink); }
+[data-skin="slash"] .top-btn.del { background: var(--ink); }
+[data-skin="slash"] .howto { color: var(--ink); font-family: var(--hand); font-size: 1.35rem; font-weight: 500; }
+[data-skin="slash"] .num-in, [data-skin="slash"] textarea, [data-skin="slash"] input { border: var(--b) !important; }
+[data-skin="slash"] .card.safe { border: 2px solid var(--stop); }
+[data-skin="slash"] .danger { border: 2px solid var(--stop); }

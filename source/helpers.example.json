@@ -1,0 +1,12 @@
+{
+  "lang": "Deutsch",
+  "uiLang": "de",
+  "keepDays": 14,
+  "inboxUrl": "https://hana.meine-schule.de/helfer.html",
+  "escalateHours": { "urgent": 4, "normal": 48 },
+  "helpers": [
+    { "id": "yilmaz", "name": "Frau Yilmaz", "role": "teacher", "emoji": "🌻", "pin": "482913", "notify": "https://ntfy.sh/ein-langer-geheimer-kanalname-1", "deputy": "mensah", "keys": [] },
+    { "id": "mensah", "name": "Frau Mensah", "role": "social", "emoji": "🌷", "pin": "730582", "notify": "https://ntfy.sh/ein-langer-geheimer-kanalname-2", "deputy": "yilmaz", "keys": [] },
+    { "id": "nguyen", "name": "Frau Nguyen", "role": "nurse", "emoji": "🌼", "pin": "915264", "deputy": "mensah", "keys": [] }
+  ]
+}

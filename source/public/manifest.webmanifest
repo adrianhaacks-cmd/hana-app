@@ -1,0 +1,10 @@
+{
+  "name": "Hana",
+  "short_name": "Hana",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#F8F7FA",
+  "theme_color": "#2AD2C9",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

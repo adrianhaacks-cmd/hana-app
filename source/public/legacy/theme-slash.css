@@ -1,0 +1,103 @@
+/* =====================================================================
+   hana – slashsociety version
+   Rules from the slashsociety brand kit: lower-case wordmark with a long
+   stroke, drawn slash as signet, square boxes with ink lines, numbered mono
+   labels, handwritten side notes, paper ground. Ink is text and line only,
+   never a background. Colours: Pantone 3252 C (turquoise) and 2572 C (lilac)
+   take the place of the kit's yellow.
+   ===================================================================== */
+:root {
+  --paper: #F3F0E7;
+  --ink: #191919;
+  --bg: var(--paper);
+  --card: #FFFFFF;
+  --line: var(--ink);
+  --muted: #4A4A47;
+  --radius: 0;
+  --b: 1.5px solid var(--ink);
+  --grotesk: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --hand: "Caveat", "Comic Sans MS", cursive;
+  --mono: "Space Mono", ui-monospace, monospace;
+}
+.only-slash { display: revert; }
+.only-default { display: none; }
+body { font-family: var(--grotesk); }
+.ic { stroke-width: 2; }
+
+/* ---------- start ---------- */
+.brandbar { justify-content: flex-start; background: var(--paper, #F3F0E7); border-bottom: var(--b); padding: 14px clamp(18px, 5vw, 56px); gap: 12px; }
+.brandbar .logo { width: 34px; height: 34px; }
+.brandbar h1 { font: 800 1.9rem/1 var(--grotesk); letter-spacing: -.05em; text-transform: lowercase; }
+.byline { font: 400 1.15rem/1.2 var(--serif); color: var(--ink); }
+.wm { font: 800 1em var(--grotesk); letter-spacing: -.04em; }
+.wm::after { content: ""; display: inline-block; width: 4.4em; height: .1em; margin-left: .05em; background: var(--ink); vertical-align: baseline; }
+.hero { background: var(--turq); align-items: flex-start; text-align: left; padding: 26px clamp(18px, 5vw, 56px) 28px; border-bottom: var(--b); }
+.girls .turq { fill: var(--turq-soft); }
+.claim { align-items: flex-start; text-align: start; }
+.claim-main { font: 800 clamp(2rem, 7vw, 3.2rem)/1 var(--grotesk); letter-spacing: -.045em; }
+.claim-any { font: 600 clamp(1.1rem, 3.6vw, 1.45rem)/1.3 var(--grotesk); letter-spacing: -.01em; }
+.claim-safe { border-radius: 0; border: var(--b); background: var(--card); font-family: var(--grotesk); }
+.claim-pause { border-radius: 0; border: var(--b); background: var(--card); font-family: var(--mono); }
+.claim-pause[aria-pressed="true"] { background: var(--lila); color: var(--ink); }
+
+.lang-grid { gap: 12px; }
+.lang-grid button { background: var(--card); border: var(--b); border-radius: 0; font-family: var(--grotesk); font-weight: 600; }
+.lang-grid button:hover, .lang-grid button:active { background: var(--turq-soft); border-color: var(--ink); }
+
+/* ---------- chat ---------- */
+.bar { background: var(--paper); border-bottom: var(--b); }
+.brand { font: 800 1.5rem/1 var(--grotesk); letter-spacing: -.05em; text-transform: lowercase; }
+.logo { width: 34px; height: 34px; }
+.pill { background: var(--card); border: var(--b); border-radius: 0; font-family: var(--grotesk); font-weight: 600; }
+.note { background: var(--lila-soft); color: var(--ink); border-bottom: var(--b); }
+
+.msg, .msg.hana, .msg.me, [dir="rtl"] .msg.hana, [dir="rtl"] .msg.me { border-radius: 0; }
+.msg.hana { background: var(--card); border: var(--b); }
+.msg.me { background: var(--lila); color: var(--ink); border: var(--b); }
+.msg .replay { border-radius: 0; border: var(--b); background: var(--turq-soft); }
+.msg.typing { font-family: var(--hand); font-size: 1.4rem; }
+
+.controls { background: var(--paper); }
+.mic { background: var(--turq); color: var(--ink); border: 2px solid var(--ink); box-shadow: none; }
+.mic.listening { background: var(--lila); }
+.mic.busy { background: var(--card); opacity: .6; }
+.mic-label { font-weight: 700; letter-spacing: -.01em; }
+
+.type-form input { border: var(--b); border-radius: 0; background: var(--card); }
+.type-form input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px var(--turq); }
+.send { background: var(--turq); color: var(--ink); border: var(--b); border-radius: 0; }
+
+.topics-label { font: 500 1.4rem/1 var(--hand); color: var(--ink); transform: rotate(-1.5deg); }
+.topic { position: relative; background: var(--card); border: var(--b); border-radius: 0; padding-top: 30px; }
+.topic:active { background: var(--turq-soft); border-color: var(--ink); }
+.topic .num {
+  display: block; position: absolute; top: 7px; left: 7px; border: 1.2px solid var(--ink);
+  padding: 2px 4px; font: 700 .6rem/1 var(--mono);
+}
+.topic .ico, .topic:nth-child(even) .ico { border-radius: 0; background: transparent; }
+.topic .lbl { font-weight: 600; }
+
+.foot { background: var(--paper); border-top: var(--b); }
+.privacy { font: 400 .72rem/1.45 var(--mono); color: var(--ink); }
+.reset { background: var(--lila); color: var(--ink); border: var(--b); border-radius: 0; font-weight: 700; }
+.credit { font: 700 .68rem/1 var(--mono); color: var(--ink); text-transform: lowercase; letter-spacing: .04em; }
+
+.idle { background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; box-shadow: 8px 8px 0 var(--turq); }
+.idle b { color: var(--ink); background: var(--turq); padding: 0 .3em; }
+
+@media (max-width: 600px) {
+  .lang-grid { gap: 8px; }
+  .topic { padding-top: 26px; }
+}
+
+/* first period + accessibility in the slashsociety look */
+.first-card { border-radius: 0; border: 2px solid var(--ink); background: var(--lila); font-family: var(--grotesk); box-shadow: 6px 6px 0 var(--turq); }
+.first-card:active { box-shadow: none; transform: translate(3px, 3px); }
+.topic.is-first { border: 2px solid var(--ink); background: var(--lila); }
+.size[aria-pressed="true"] { background: var(--turq); color: var(--ink); }
+.still { border-radius: 0; border: 2px solid var(--ink); font-family: var(--grotesk); }
+.safe-card { border-radius: 0; border: var(--b); font-family: var(--grotesk); }
+.safe-card:active { border-color: var(--stop); }
+.safe-bottom { border: 2px solid var(--ink); background: var(--card); box-shadow: 5px 5px 0 var(--stop); }
+.safe-bottom:active { box-shadow: none; transform: translate(3px, 3px); }

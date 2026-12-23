@@ -15,4 +15,20 @@ Die **Karte für eine erwachsene Person** zeigt in der Sprache der erwachsenen P
 
 Freie Fragen an die KI und verschlüsselte Nachrichten an Vertrauenspersonen gibt es nur in der Schul-Version mit eigenem Server.
 
-Diese Dateien sind gebaut (`node build-app.mjs`). Bitte nicht von Hand ändern.
+## Aufbau dieses Repositorys
+- **Oberste Ebene:** die fertig gebaute App, so wie GitHub Pages sie ausliefert. Bitte nicht von Hand ändern.
+- **`source/`:** der Quellcode. Dazu gehören die Schul-Version mit Server (KI-Fragen, verschlüsselte Nachrichten an Vertrauenspersonen, Helfer-Postfach) und die Build-Skripte. Details stehen in `source/README.md`.
+
+## Hana ändern
+- **Texte und Themen** stehen in `source/public/lang/<sprache>.js`, zum Beispiel `de.js` oder `en.js`. Jede Sprache hat eine eigene Datei.
+- **Aussehen:** `source/public/einfach.css` und `source/public/skins.css`.
+- **Funktionen:** `source/public/einfach.js`.
+
+Danach die App neu bauen und an die oberste Ebene kopieren:
+
+```bash
+cd source
+npm run build:app
+```
+
+Dann committen und pushen. Ein bis zwei Minuten später ist die neue Version online. Auf dem iPhone erscheint sie beim übernächsten Öffnen von Hana.
