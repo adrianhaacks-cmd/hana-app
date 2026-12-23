@@ -42,6 +42,10 @@ const IN_ARTIFACT = typeof self.claude?.use === "function";
 // The phone app (build-app.mjs): everything runs on the device, nothing is ever sent anywhere
 // (its Content-Security-Policy even forbids network requests). Free AI questions need a server, so they are off.
 const APP = document.documentElement.dataset.mode === "app";
+// Where Hana's server lives. Same address as the page (school tablet), or – in the phone app – the address
+// built in with HANA_API. A phone app without it is fully offline: pictures, voice out, the card for an adult.
+const API = (document.documentElement.dataset.api || "").replace(/\/$/, "");
+const AI = !APP || !!API;
 const caps = { sample: null, dictation: null, tts: null };
 let ttsSpeaking = false;
 if (IN_ARTIFACT) {
@@ -593,7 +597,7 @@ function openTopic(tp) {
 // ---------- asking Hana (AI) ----------
 async function ask(question) {
   question = question.trim();
-  if (APP || !question || state.busy) return;
+  if (!AI || !question || state.busy) return;
   goTalk();
   addMe(question);
   hush();
@@ -638,7 +642,7 @@ async function ask(question) {
 }
 
 async function askViaServer(question, signal, onText) {
-  const res = await fetch("/api/ask", {
+  const res = await fetch(`${API}/api/ask`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(KIOSK_TOKEN ? { "X-Kiosk-Token": KIOSK_TOKEN } : {}) },
     body: JSON.stringify({ question, style: SKIN === "einfach" ? "simple" : "standard", lang: `${state.lang.name} (${state.lang.code})`, history: state.history }),
@@ -800,7 +804,7 @@ const setLevel = (v) => $$("[data-mic]").forEach((m) => (v == null ? m.style.rem
 
 async function checkStt() {
   if (IN_ARTIFACT) return;
-  try { STT.available = (await (await fetch("/api/health", { cache: "no-store" })).json()).stt === true; }
+  try { STT.available = (await (await fetch(`${API}/api/health`, { cache: "no-store" })).json()).stt === true; }
   catch { STT.available = false; }
   updateMicAvailability();
 }
@@ -880,7 +884,7 @@ async function sendAudio(wav) {
   setBusy(true);
   let text = "";
   try {
-    const res = await fetch(`/api/transcribe?lang=${encodeURIComponent(state.lang.ui)}`, {
+    const res = await fetch(`${API}/api/transcribe?lang=${encodeURIComponent(state.lang.ui)}`, {
       method: "POST", headers: { "Content-Type": "audio/wav", ...(KIOSK_TOKEN ? { "X-Kiosk-Token": KIOSK_TOKEN } : {}) }, body: wav,
     });
     if (!res.ok) throw new Error(String(res.status));
@@ -1075,7 +1079,7 @@ function hideIdle() { clearInterval(warnTimer); $("idle").hidden = true; }
 ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, touch, { passive: true }));
 
 // The phone app never needs the internet: no "offline" warning there.
-function updateOnline() { $("offlineNote").hidden = APP || navigator.onLine; }
+function updateOnline() { $("offlineNote").hidden = !AI || navigator.onLine; }
 addEventListener("online", updateOnline);
 addEventListener("offline", updateOnline);
 
@@ -1105,7 +1109,7 @@ $("sizeBtn").onclick = () => {
 buildLanguages();
 showHello();
 setInterval(nextHello, 6000);
-if (!IN_ARTIFACT && !APP) { updateMicAvailability(); checkStt(); }
+if (!IN_ARTIFACT && AI) { updateMicAvailability(); checkStt(); }
 // Phone app: the moment Hana leaves the screen (another app, home button, lock), everything is deleted
 // and only a clock remains, so the app switcher and anyone picking up the phone see nothing.
 if (APP) document.addEventListener("visibilitychange", () => { if (document.hidden && state.lang) quickHide(); });

@@ -14,5 +14,8 @@
   "type": "module",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

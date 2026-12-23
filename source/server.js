@@ -27,6 +27,39 @@ const STT_URL = process.env.HANA_STT_URL ?? "http://127.0.0.1:8100";
 const STT_MAX_BYTES = 30 * 16000 * 2 + 1024; // 30 s of 16 kHz mono 16-bit WAV
 const STT_LANGS = new Set(["en","fr","es","pt","sw","ar","hi","bn","ur","ne","am","ha","yo","ig","zu","so","rw","id","fil","vi","my","ps","fa","tr","de"]);
 
+// The phone app (build-app.mjs) lives on another address, e.g. GitHub Pages. Only the addresses listed here
+// may ask: HANA_ALLOW_ORIGINS="https://name.github.io" (comma-separated). Default: none (same address only).
+const ALLOW_ORIGINS = new Set((process.env.HANA_ALLOW_ORIGINS || "").split(",").map((x) => x.trim().replace(/\/$/, "")).filter(Boolean));
+// Behind a hosting proxy (Render, Fly, Railway …) every request comes from the proxy: set HANA_TRUST_PROXY=1
+// so the rate limit counts each phone on its own. The address is only used in memory and never stored.
+const TRUST_PROXY = process.env.HANA_TRUST_PROXY === "1";
+const clientKey = (req) => (TRUST_PROXY && String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket.remoteAddress || "?";
+function cors(req, res) {
+  const origin = req.headers.origin;
+  if (!origin || !ALLOW_ORIGINS.has(origin)) return false;
+  res.setHeader("Access-Control-Allow-Origin", origin);
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Kiosk-Token");
+  res.setHeader("Access-Control-Max-Age", "86400");
+  return true;
+}
+
+// A request from a web page on another address is refused (browsers always send Origin).
+const foreignOrigin = (req) => {
+  const o = req.headers.origin;
+  if (!o || ALLOW_ORIGINS.has(o)) return false;
+  try { return new URL(o).host !== req.headers.host; } catch { return true; }
+};
+// Cost guard: at most HANA_DAILY_LIMIT questions per day for the whole server (default 3000). Only a count.
+const DAILY_LIMIT = Number(process.env.HANA_DAILY_LIMIT || 3000);
+let day = "", dayCount = 0;
+function underDailyLimit() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== day) { day = today; dayCount = 0; }
+  return ++dayCount <= DAILY_LIMIT;
+}
+
 const client = MOCK ? null : new Anthropic();
 
 // --- tiny in-memory rate limiter (per connection address, never persisted or logged) ---
@@ -114,7 +147,9 @@ function cleanHistory(history) {
 
 async function handleAsk(req, res) {
   if (KIOSK_TOKEN && req.headers["x-kiosk-token"] !== KIOSK_TOKEN) return send(res, 401, "Unknown device");
-  if (!allowed(req.socket.remoteAddress || "?")) return send(res, 429, "Slow down");
+  if (foreignOrigin(req)) return send(res, 403, "Forbidden");
+  if (!allowed(clientKey(req))) return send(res, 429, "Slow down");
+  if (!underDailyLimit()) return send(res, 429, "Busy today");
 
   let payload;
   try {
@@ -207,7 +242,7 @@ async function handleHealth(req, res) {
 // Voice -> text. The audio is only passed through in memory: never stored, never logged.
 async function handleTranscribe(req, res) {
   if (KIOSK_TOKEN && req.headers["x-kiosk-token"] !== KIOSK_TOKEN) return send(res, 401, "Unknown device");
-  if (!allowed(req.socket.remoteAddress || "?")) return send(res, 429, "Slow down");
+  if (!allowed(clientKey(req))) return send(res, 429, "Slow down");
   const lang = new URL(req.url, "http://x").searchParams.get("lang") || "";
   if (!STT_LANGS.has(lang)) return send(res, 400, "Unknown language");
   if (Number(req.headers["content-length"] || 0) > STT_MAX_BYTES) return send(res, 413, "Too long");
@@ -274,7 +309,7 @@ async function translate(text, target) {
 }
 
 const help = createHelp({
-  readJson, json, send, translate,
+  readJson, json, send, translate, clientKey,
   kioskOk: (req) => !KIOSK_TOKEN || req.headers["x-kiosk-token"] === KIOSK_TOKEN,
 });
 
@@ -291,6 +326,11 @@ function guard(handler) {
 
 http
   .createServer(guard((req, res) => {
+    // The phone app may only reach the question, speech and health endpoints from its own address.
+    if (req.url.startsWith("/api/ask") || req.url.startsWith("/api/transcribe") || req.url.startsWith("/api/health")) {
+      const ok = cors(req, res);
+      if (req.method === "OPTIONS") { res.writeHead(ok ? 204 : 403, SECURITY_HEADERS); return res.end(); }
+    }
     if (req.method === "GET" && req.url === "/api/helpers") return help.helpers(req, res);
     if (req.method === "POST" && req.url === "/api/help") return help.create(req, res);
     if (req.method === "POST" && req.url === "/api/help/check") return help.check(req, res);

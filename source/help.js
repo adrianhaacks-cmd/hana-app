@@ -151,8 +151,8 @@ async function post(url, text, urgent) {
   }
 }
 
-export function createHelp({ readJson, json, send, translate, kioskOk }) {
-  const ip = (req) => req.socket.remoteAddress || "?";
+export function createHelp({ readJson, json, send, translate, kioskOk, clientKey }) {
+  const ip = (req) => (clientKey ? clientKey(req) : req.socket.remoteAddress || "?");
 
   // Girl: which trusted adults can she choose from?
   function helpers(req, res) {

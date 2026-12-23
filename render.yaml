@@ -1,0 +1,24 @@
+# Hana-Server auf Render (render.com → New → Blueprint → dieses Repository).
+# Beim Einrichten fragt Render nach ANTHROPIC_API_KEY. Der Schlüssel bleibt nur bei Render.
+services:
+  - type: web
+    name: hana
+    runtime: node
+    rootDir: source
+    plan: free
+    buildCommand: npm ci
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: HANA_ALLOW_ORIGINS
+        value: https://adrianhaacks-cmd.github.io
+      - key: HANA_TRUST_PROXY
+        value: "1"
+      - key: HANA_STT_URL
+        value: ""
+      - key: HANA_BRAND
+        value: New Roots
+      - key: HANA_DAILY_LIMIT
+        value: "3000"

@@ -608,7 +608,7 @@ button:active { transform: scale(.97); } /* every tap gets a visible answer */
 [data-skin="slash"] .card.safe { border: 2px solid var(--stop); }
 [data-skin="slash"] .danger { border: 2px solid var(--stop); }
 
-/* Phone app: no free questions (they need a server), so no microphone or typing; room for the notch. */
-[data-mode="app"] [data-mic], [data-mode="app"] [data-write], [data-mode="app"] #typeForm, [data-mode="app"] .howto, [data-mode="app"] .ask-row { display: none !important; }
+/* Phone app without a server: no free questions, so no microphone or typing. Always: room for the notch. */
+[data-mode="app"]:not([data-api]) [data-mic], [data-mode="app"]:not([data-api]) [data-write], [data-mode="app"]:not([data-api]) #typeForm, [data-mode="app"]:not([data-api]) .howto, [data-mode="app"]:not([data-api]) .ask-row { display: none !important; }
 [data-mode="app"] body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); -webkit-user-select: none; user-select: none; }
 [data-mode="app"] textarea, [data-mode="app"] input { -webkit-user-select: text; user-select: text; }

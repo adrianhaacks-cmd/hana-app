@@ -1,5 +1,7 @@
 // Builds Hana as an installable phone app (PWA) into app/: static files, for any HTTPS host (e.g. GitHub Pages).
-//   node build-app.mjs            -> app/  (New Roots, standard look)
+//   node build-app.mjs                                      -> app/  fully offline (no AI)
+//   HANA_API=https://hana-xyz.onrender.com node build-app.mjs -> app/  with talking and typing to Hana via that server
+// The address can also be put in app-config.json ({ "api": "https://…" }), so a rebuild keeps it.
 //
 // What makes this version different:
 //  - Everything runs on the phone. A Content-Security-Policy forbids every network request (connect-src 'none'),
@@ -20,6 +22,16 @@ fs.mkdirSync(new URL("icons/", OUT), { recursive: true });
 const write = (f, data) => fs.writeFileSync(new URL(f, OUT), data);
 const copy = (from, to = from) => fs.copyFileSync(new URL(from, root), new URL(to, OUT));
 
+let cfg = {};
+try { cfg = JSON.parse(read("app-config.json")); } catch { /* no config: offline app */ }
+const API_URL = (process.env.HANA_API ?? cfg.api ?? "").trim().replace(/\/$/, "");
+let API_ORIGIN = "";
+if (API_URL) {
+  const u = new URL(API_URL);
+  if (u.protocol !== "https:" && process.env.HANA_API_TEST !== "1") throw new Error("build-app: HANA_API must start with https://");
+  API_ORIGIN = u.origin;
+}
+
 const CSP = [
   "default-src 'none'",
   "script-src 'self'",
@@ -27,7 +39,8 @@ const CSP = [
   "img-src 'self' data:",
   "font-src 'self'",
   "media-src 'none'",
-  "connect-src 'none'",
+  // Only Hana's own server, if one is set. Nothing else, ever.
+  `connect-src ${API_ORIGIN || "'none'"}`,
   "worker-src 'self'",
   "manifest-src 'self'",
   "frame-src 'none'",
@@ -38,7 +51,7 @@ const CSP = [
 
 // ---------- page ----------
 let html = read("public/einfach.html")
-  .replace('<html lang="en" data-skin="einfach">', '<html lang="en" data-skin="standard" data-mode="app">')
+  .replace('<html lang="en" data-skin="einfach">', `<html lang="en" data-skin="standard" data-mode="app"${API_ORIGIN ? ` data-api="${API_ORIGIN}"` : ""}>`)
   .replace('<span class="wm">slashsociety</span>', '<span class="wm">New Roots</span>')
   .replace('<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -52,16 +65,16 @@ let html = read("public/einfach.html")
   .replace('<link rel="icon" href="icon.svg">', '<link rel="icon" href="icon.svg">\n  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">')
   .replace('<link rel="stylesheet" href="einfach.css">\n  <link rel="stylesheet" href="skins.css">',
     '<link rel="stylesheet" href="app.css">\n  <link rel="modulepreload" href="knowledge.js">\n  <link rel="modulepreload" href="seal.js">')
-  .replace('data-hear="welcome howTo"', 'data-hear="welcome"');
-for (const must of ['data-mode="app"', "Content-Security-Policy", "app.css", "apple-touch-icon", 'data-hear="welcome"', "New Roots"])
+  .replace('data-hear="welcome howTo"', API_ORIGIN ? 'data-hear="welcome howTo"' : 'data-hear="welcome"');
+for (const must of ['data-mode="app"', "Content-Security-Policy", "app.css", "apple-touch-icon", "data-hear=", "New Roots"])
   if (!html.includes(must)) throw new Error("build-app: page template changed, missing " + must);
 if (/\sstyle="/.test(html)) throw new Error("build-app: inline style attribute would break the CSP");
 write("index.html", html);
 
 // ---------- styles: own fonts + engine + skins + phone extras ----------
 const appCss = `
-/* Phone app: no free questions (they need a server), so no microphone or typing; room for the notch. */
-[data-mode="app"] [data-mic], [data-mode="app"] [data-write], [data-mode="app"] #typeForm, [data-mode="app"] .howto, [data-mode="app"] .ask-row { display: none !important; }
+/* Phone app without a server: no free questions, so no microphone or typing. Always: room for the notch. */
+[data-mode="app"]:not([data-api]) [data-mic], [data-mode="app"]:not([data-api]) [data-write], [data-mode="app"]:not([data-api]) #typeForm, [data-mode="app"]:not([data-api]) .howto, [data-mode="app"]:not([data-api]) .ask-row { display: none !important; }
 [data-mode="app"] body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); -webkit-user-select: none; user-select: none; }
 [data-mode="app"] textarea, [data-mode="app"] input { -webkit-user-select: text; user-select: text; }
 `;
@@ -72,6 +85,7 @@ for (const f of fs.readdirSync(new URL("public/fonts/", root))) if (f.endsWith("
 copy("public/einfach.js", "einfach.js");
 copy("public/knowledge.js", "knowledge.js");
 copy("public/seal.js", "seal.js");
+copy("public/rec-worklet.js", "rec-worklet.js");
 copy("public/icon.svg", "icon.svg");
 for (const f of fs.readdirSync(new URL("public/app-icons/", root))) copy(`public/app-icons/${f}`, `icons/${f}`);
 
@@ -125,4 +139,4 @@ self.addEventListener("fetch", (e) => {
 `);
 write(".nojekyll", "");
 const size = files.reduce((n, f) => n + fs.statSync(new URL(f, OUT)).size, 0);
-console.log(`app/: ${files.length + 1} files, ${(size / 1024).toFixed(0)} KB, version ${VERSION}`);
+console.log(`app/: ${files.length + 1} files, ${(size / 1024).toFixed(0)} KB, version ${VERSION}, ${API_ORIGIN ? "talks to " + API_ORIGIN : "offline (no AI)"}`);
