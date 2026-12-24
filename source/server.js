@@ -185,38 +185,45 @@ async function handleAsk(req, res) {
   const controller = new AbortController();
   res.on("close", () => controller.abort());
 
-  try {
-    const stream = client.beta.messages.stream(
-      {
-        model: "claude-opus-5-5",
-        max_tokens: 4000,
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default", // if a safety classifier declines, the API retries on a fallback model
-        output_config: { effort: EFFORT },
-        system: [
-          { type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral", ttl: "1h" } },
-          ...(simple ? [{ type: "text", text: SIMPLE_PROMPT, cache_control: { type: "ephemeral", ttl: "1h" } }] : []),
-          // Volatile hint goes after the cached block.
-          ...(langHint ? [{ type: "text", text: `The tablet's selected language is: ${langHint}. Still answer in the language she actually speaks.` }] : []),
-        ],
-        messages,
-      },
-      { signal: controller.signal },
-    );
-
+  const system = [
+    { type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral", ttl: "1h" } },
+    ...(simple ? [{ type: "text", text: SIMPLE_PROMPT, cache_control: { type: "ephemeral", ttl: "1h" } }] : []),
+    // Volatile hint goes after the cached block.
+    ...(langHint ? [{ type: "text", text: `The selected language is: ${langHint}. Still answer in the language she actually speaks.` }] : []),
+  ];
+  // First with the safety fallback (another model answers if one declines). Some accounts do not have
+  // that feature yet: then once more as a plain request, before anything was sent to her.
+  const run = async (plain) => {
+    const params = { model: "claude-opus-5-5", max_tokens: 4000, output_config: { effort: EFFORT }, system, messages };
+    const stream = plain
+      ? client.messages.stream(params, { signal: controller.signal })
+      : client.beta.messages.stream({ ...params, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" }, { signal: controller.signal });
+    let sent = false;
     for await (const event of stream) {
       if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+        sent = true;
         emit({ text: event.delta.text });
       }
     }
-    const final = await stream.finalMessage();
-    if (final.stop_reason === "refusal") emit({ refusal: true });
+    return { final: await stream.finalMessage(), sent };
+  };
+
+  try {
+    let result;
+    try { result = await run(false); }
+    catch (err) {
+      if (controller.signal.aborted || ![400, 403, 404].includes(err?.status)) throw err;
+      console.error("ask: fallback feature not available, trying plain:", err?.status);
+      result = await run(true);
+    }
+    if (result.final.stop_reason === "refusal") emit({ refusal: true });
     emit({ done: true });
   } catch (err) {
     if (!controller.signal.aborted) {
-      // Log only the error type — never the question.
+      // Log only the error type and status — never the question. The status alone also goes to the app,
+      // so a setup problem (wrong key, no credit) can be seen without reading the server's log.
       console.error("ask failed:", err?.constructor?.name, err?.status ?? "");
-      emit({ error: true });
+      emit({ error: true, status: Number(err?.status) || 0 });
     }
   }
   res.end();
