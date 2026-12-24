@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-skin="standard" data-mode="app">
+<html lang="en" data-skin="standard" data-mode="app" data-api="https://hana-rxh9.onrender.com">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'none'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'none'; connect-src https://hana-rxh9.onrender.com; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="format-detection" content="telephone=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -101,7 +101,7 @@
           <p data-t="welcome"></p>
           <p class="howto" data-t="howTo"></p>
           <div class="hear-row">
-            <button class="hear" data-hear="welcome"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg><span data-t="listen"></span></button>
+            <button class="hear" data-hear="welcome howTo"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg><span data-t="listen"></span></button>
             <button id="voiceBtn" class="hear voice"><span aria-hidden="true">🎙️</span><span data-t="voice"></span><b aria-hidden="true">1</b></button>
           </div>
         </div>
