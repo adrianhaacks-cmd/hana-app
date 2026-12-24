@@ -195,27 +195,28 @@ async function handleAsk(req, res) {
   ];
   // First with the safety fallback (another model answers if one declines). Some accounts do not have
   // that feature yet: then once more as a plain request, before anything was sent to her.
+  let sent = false;
   const run = async (plain) => {
     const params = { model: "claude-opus-5-5", max_tokens: 4000, output_config: { effort: EFFORT }, system, messages };
     const stream = plain
       ? client.messages.stream(params, { signal: controller.signal })
       : client.beta.messages.stream({ ...params, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" }, { signal: controller.signal });
-    let sent = false;
     for await (const event of stream) {
       if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
         sent = true;
         emit({ text: event.delta.text });
       }
     }
-    return { final: await stream.finalMessage(), sent };
+    return { final: await stream.finalMessage() };
   };
 
   try {
     let result;
     try { result = await run(false); }
     catch (err) {
-      if (controller.signal.aborted || ![400, 403, 404].includes(err?.status)) throw err;
-      console.error("ask: fallback feature not available, trying plain:", err?.status);
+      // Nothing reached her yet: try once more without the fallback feature (some accounts lack it).
+      if (controller.signal.aborted || sent || err?.status === 401 || err?.status === 429) throw err;
+      console.error("ask: first try failed, trying plain:", err?.constructor?.name, err?.status ?? "", String(err?.message || "").slice(0, 160));
       result = await run(true);
     }
     if (result.final.stop_reason === "refusal") emit({ refusal: true });
@@ -224,8 +225,10 @@ async function handleAsk(req, res) {
     if (!controller.signal.aborted) {
       // Log only the error type and status — never the question. The status alone also goes to the app,
       // so a setup problem (wrong key, no credit) can be seen without reading the server's log.
-      console.error("ask failed:", err?.constructor?.name, err?.status ?? "");
-      emit({ error: true, status: Number(err?.status) || 0 });
+      // The SDK's error text describes the problem (key, credit, model), never the question.
+      const detail = String(err?.message || "").replace(/sk-ant-[\w-]+/g, "[key]").slice(0, 160);
+      console.error("ask failed:", err?.constructor?.name, err?.status ?? "", detail);
+      emit({ error: true, status: Number(err?.status) || 0, detail });
     }
   }
   res.end();
