@@ -61,6 +61,8 @@ function underDailyLimit() {
 }
 
 const client = MOCK ? null : new Anthropic();
+if (!MOCK && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN)
+  console.error("WARNUNG: ANTHROPIC_API_KEY fehlt. Hana kann keine Fragen beantworten, bis der Schlüssel eingetragen ist.");
 
 // --- tiny in-memory rate limiter (per connection address, never persisted or logged) ---
 const buckets = new Map();
