@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Riss</title>
+<meta name="claude:search" content="Riss is a mobile photo app: you take a photo together, tear it with your finger, and each person keeps only one piece on their own phone. The photo becomes whole again, with a golden seam, only when the phones meet and scan each other. Pink, oxblood and torn white paper, with a drawn photo-booth picture you can rip right away. Similar to a friendship necklace, a photo booth strip or a shared time capsule.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Macht ein Foto. Zerreißt es. Ganz wird es erst, wenn ihr euch wiederseht.">
+<meta name="theme-color" content="#ffa6cf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3d0718" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Riss">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="app" aria-live="off"></main>
+<div id="sheet" hidden></div>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="restore" accept=".json,application/json" hidden>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="paper.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
